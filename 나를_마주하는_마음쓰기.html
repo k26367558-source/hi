@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나를 마주하는 마음 쓰기 - 디지털 질문지</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- 명조와 고딕의 깊이 있는 조화 -->
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* CSS Reset & 기본 세팅 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            scroll-behavior: smooth;
+        }
+
+        button,
+        textarea,
+        input {
+            font: inherit;
+        }
+
+        body {
+            background-color: #f5f2eb; /* 은은하고 아늑한 베이지 */
+            font-family: 'Noto Sans KR', sans-serif;
+            color: #43392f;
+            line-height: 1.6;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 메인 컨테이너 */
+        .workbook-card {
+            background-color: #fdfcf9; /* 따뜻한 크림빛 한지 톤 */
+            max-width: 800px;
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 15px 45px rgba(112, 98, 81, 0.12);
+            border: 1px solid #eae2d5;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        /* 상단 배너 */
+        .header-banner {
+            background-color: #382d22; /* 다크 초콜릿 브라운 */
+            padding: 40px 30px;
+            text-align: center;
+            color: #fdfcf9;
+            position: relative;
+            background-image: linear-gradient(rgba(56, 45, 34, 0.85), rgba(56, 45, 34, 0.95)), url('http://googleusercontent.com/image_collection/image_retrieval/16956841735525325959_0');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .header-banner h1 {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            color: #ebd9c5;
+        }
+
+        .header-banner p {
+            font-size: 14px;
+            font-weight: 300;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+
+        /* 단계 표시 바 */
+        .progress-bar-container {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f7f4ee;
+            padding: 15px 30px;
+            border-bottom: 1px solid #eae2d5;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #a3998d;
+            font-weight: 400;
+        }
+
+        .progress-step.active {
+            color: #8c6e51;
+            font-weight: 700;
+        }
+
+        .progress-step.active .step-num {
+            background-color: #8c6e51;
+            color: #fdfcf9;
+        }
+
+        .step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #eae2d5;
+            color: #a3998d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* 워크북 바디 내용 */
+        .content-body {
+            padding: 40px 50px;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .step-panel {
+            display: none;
+        }
+
+        .step-panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.35;
+            color: #382d22;
+            margin-bottom: 12px;
+            letter-spacing: -0.6px;
+            word-break: keep-all;
+            overflow: visible;
+        }
+
+        .section-desc {
+            font-size: 15px;
+            color: #7d6b58;
+            line-height: 1.8;
+            margin-bottom: 28px;
+            word-break: keep-all;
+        }
+
+        /* Step 1 체크리스트: 질문이 붙지 않게 카드형 단락 처리 */
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            padding: 15px 17px;
+            background-color: #faf7f1;
+            border: 1px solid #eadfce;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .check-item:hover {
+            background-color: #f6efe5;
+            border-color: #dfceb9;
+        }
+
+        .check-item input[type="checkbox"] {
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            margin-top: 4px;
+            accent-color: #8c6e51;
+        }
+
+        .check-text {
+            flex: 1;
+            display: block;
+            font-size: 15.5px;
+            line-height: 1.75;
+            color: #4b4036;
+            letter-spacing: -0.2px;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+
+        /* 서술형 질문 영역 */
+        .question-box {
+            margin-bottom: 30px;
+        }
+
+        .question-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.65;
+            color: #4b4036;
+            margin-bottom: 11px;
+            word-break: keep-all;
+        }
+
+        .textarea-wrapper {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 165px;
+            padding: 15px 16px;
+            border: 1px solid #e0d3c2;
+            border-radius: 12px;
+            background-color: #fffefa;
+            color: #43392f;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 16px; /* 휴대폰에서 입력 시 화면 확대 방지 */
+            line-height: 1.75;
+            resize: vertical;
+            outline: none;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+
+        textarea:focus {
+            border-color: #8c6e51;
+            box-shadow: 0 0 0 3px rgba(140, 110, 81, 0.12);
+        }
+
+        textarea::placeholder {
+            color: #b2a597;
+            line-height: 1.65;
+        }
+
+        .textarea-placeholder-tip {
+            display: block;
+            margin-top: 8px;
+            color: #9b8c7d;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        /* 결과 영역 */
+        .result-intro {
+            display: flex;
+            gap: 18px;
+            align-items: stretch;
+            margin: 24px 0;
+        }
+
+        .score-circle-container {
+            flex: 0 0 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-badge {
+            width: 138px;
+            height: 138px;
+            border-radius: 50%;
+            background-color: #f4ecdf;
+            border: 1px solid #e1d2bf;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .score-num {
+            font-size: 42px;
+            font-weight: 800;
+            color: #8c6e51;
+            line-height: 1;
+        }
+
+        .score-lbl {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #6d5e50;
+            line-height: 1.35;
+        }
+
+        .result-message-box {
+            flex: 1;
+            padding: 18px 20px;
+            background-color: #faf7f1;
+            border: 1px solid #eadfce;
+            border-radius: 14px;
+            font-size: 15px;
+            line-height: 1.85;
+            word-break: keep-all;
+        }
+
+        .result-print-preview {
+            border: 1px solid #eadfce;
+            border-radius: 14px;
+            padding: 22px;
+            background-color: #fffefa;
+            max-height: 430px;
+            overflow-y: auto;
+        }
+
+        .preview-header {
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .preview-header h4 {
+            font-family: 'Nanum Myeongjo', serif;
+            font-size: 20px;
+            color: #382d22;
+        }
+
+        .preview-item {
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .preview-q {
+            font-weight: 700;
+            color: #8c6e51;
+            margin-bottom: 6px;
+        }
+
+        .preview-a {
+            background-color: #fdfdfd;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border-left: 2px solid #e8dfd3;
+            color: #555;
+            white-space: pre-wrap;
+        }
+
+        /* 하단 내비게이션 버튼 */
+        .footer-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 50px 40px;
+            background-color: #fdfcf9;
+            border-top: 1px solid #efe8dd;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-prev {
+            background-color: #fff;
+            color: #7d6b58;
+            border: 1px solid #ebd9c5;
+        }
+
+        .btn-prev:hover {
+            background-color: #f7f3ec;
+        }
+
+        .btn-next {
+            background-color: #8c6e51;
+            color: #fdfcf9;
+            border: none;
+            box-shadow: 0 4px 12px rgba(140, 110, 81, 0.2);
+        }
+
+        .btn-next:hover {
+            background-color: #70553d;
+        }
+
+        .btn-print {
+            background-color: #382d22;
+            color: #fdfcf9;
+            border: none;
+            width: 100%;
+            justify-content: center;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .btn-print:hover {
+            background-color: #241c15;
+        }
+
+        /* 휴대폰 화면 최적화 */
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+                min-height: 100dvh;
+                background-color: #fdfcf9;
+            }
+
+            .workbook-card {
+                min-height: 100dvh;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+            }
+
+            .header-banner {
+                padding: 28px 18px 24px;
+            }
+
+            .header-banner h1 {
+                font-size: 22px;
+                line-height: 1.35;
+                margin-bottom: 8px;
+            }
+
+            .header-banner p {
+                font-size: 12.5px;
+                line-height: 1.55;
+                word-break: keep-all;
+            }
+
+            .progress-bar-container {
+                justify-content: flex-start;
+                gap: 10px;
+                padding: 11px 14px;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .progress-step {
+                flex: 0 0 auto;
+                font-size: 12px;
+                gap: 5px;
+            }
+
+            .step-num {
+                width: 19px;
+                height: 19px;
+                font-size: 10px;
+            }
+
+            .content-body {
+                padding: 24px 18px 90px;
+                min-height: auto;
+            }
+
+            .section-title {
+                font-size: 20px;
+                line-height: 1.45;
+                margin-bottom: 10px;
+            }
+
+            .section-desc {
+                font-size: 14px;
+                line-height: 1.75;
+                margin-bottom: 20px;
+            }
+
+            .checklist {
+                gap: 10px;
+                margin-top: 14px;
+            }
+
+            .check-item {
+                gap: 10px;
+                padding: 13px 13px;
+                border-radius: 12px;
+            }
+
+            .check-item input[type="checkbox"] {
+                width: 19px;
+                height: 19px;
+                margin-top: 4px;
+            }
+
+            .check-text {
+                font-size: 14.5px;
+                line-height: 1.72;
+                letter-spacing: -0.35px;
+            }
+
+            .question-box {
+                margin-bottom: 26px;
+            }
+
+            .question-label {
+                font-size: 15px;
+                line-height: 1.65;
+                margin-bottom: 9px;
+            }
+
+            textarea {
+                min-height: 150px;
+                padding: 14px 14px;
+                border-radius: 11px;
+                font-size: 16px;
+                line-height: 1.7;
+            }
+
+            .textarea-placeholder-tip {
+                font-size: 12px;
+            }
+
+            .result-intro {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .score-circle-container {
+                flex: none;
+            }
+
+            .score-badge {
+                width: 118px;
+                height: 118px;
+            }
+
+            .score-num {
+                font-size: 36px;
+            }
+
+            .result-message-box {
+                padding: 15px;
+                font-size: 14px;
+                line-height: 1.75;
+            }
+
+            .result-print-preview {
+                padding: 16px;
+                max-height: none;
+            }
+
+            .preview-header h4 {
+                font-size: 18px;
+                line-height: 1.4;
+            }
+
+            .preview-item {
+                font-size: 13.5px;
+                margin-bottom: 18px;
+            }
+
+            .footer-nav {
+                position: sticky;
+                bottom: 0;
+                z-index: 20;
+                gap: 10px;
+                padding: 13px 16px 16px;
+                box-shadow: 0 -8px 20px rgba(112, 98, 81, 0.08);
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+                padding: 13px 10px;
+                font-size: 14px;
+                min-height: 48px;
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .content-body {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .check-item {
+                padding: 12px 11px;
+            }
+
+            .check-text {
+                font-size: 14px;
+            }
+        }
+
+        /* 프린트 스타일 최적화 */
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+                color: #000;
+            }
+            .workbook-card {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+            }
+            .header-banner, .progress-bar-container, .footer-nav, .btn, .textarea-placeholder-tip {
+                display: none !important;
+            }
+            .content-body {
+                padding: 0;
+            }
+            .step-panel {
+                display: none !important;
+            }
+            #step4 {
+                display: block !important;
+            }
+            .result-print-preview {
+                border: none;
+                max-height: none;
+                overflow-y: visible;
+                padding: 0;
+            }
+            .preview-a {
+                background-color: #fff;
+                border-left: 2px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workbook-card">
+        <!-- 상단 배너 -->
+        <div class="header-banner">
+            <h1>나를 마주하는 마음 쓰기</h1>
+            <p>모성의 대물림 고리를 끊고, 주체적인 '나'로 서는 4단계 기록지</p>
+        </div>
+
+        <!-- 스텝 진행바 -->
+        <div class="progress-bar-container">
+            <div class="progress-step active" id="p-step1">
+                <span class="step-num">1</span>패턴 체크
+            </div>
+            <div class="progress-step" id="p-step2">
+                <span class="step-num">2</span>기억과 마주함
+            </div>
+            <div class="progress-step" id="p-step3">
+                <span class="step-num">3</span>내면의 위로
+            </div>
+            <div class="progress-step" id="p-step4">
+                <span class="step-num">4</span>마음 지도 완성
+            </div>
+        </div>
+<!-- 본문 워크시트 입력부 -->
+        <div class="content-body">
+            
+            <!-- Step 1: 패턴 체크리스트 -->
+            <div class="step-panel active" id="step1">
+                <h2 class="section-title">Step 1. 내 안의 대물림 패턴 자가진단</h2>
+                <p class="section-desc">무의식중에 어머니께 물려받은 행동이나 감정 대처 방식이 있으신가요? 편안하게 읽으며 나에게 해당되는 항목에 체크해 보세요.</p>
+                
+                <div class="checklist">
+                    <label class="check-item">
+                        <input type="checkbox" class="pattern-check" value="1">
+                        <span class="check-text">화가 나거나 서운하면 말문을 닫아버리고 싸늘하게 대하는 경향이 있다.</span>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" class="pattern-check" value="1">
+                        <span class="check-text">자녀나 가까운 사람이 사소한 실수나 잘못을 하면 나도 모르게 불같이 고함을 치거나 엄한 비난이 먼저 나간다.</span>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" class="pattern-check" value="1">
+                        <span class="check-text">'나는 자격이 없어', '완벽한 엄마(혹은 동반자)가 아니면 큰일나'라는 강박과 과도한 죄책감을 느낀다.</span>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" class="pattern-check" value="1">
+                        <span class="check-text">타인의 감정이나 분위기를 과도하게 살피고, 나 자신보다 다른 이들의 요구를 우선시한다.</span>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" class="pattern-check" value="1">
+                        <span class="check-text">갈등 상황이 생기면 논리적으로 대화하려 하기보다, 회피하거나 극도로 불안해한다.</span>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" class="pattern-check" value="1">
+                        <span class="check-text">"너 때문에 내가 이 고생을 한다"라는 식의, 희생을 강조하는 죄책감 자극적 언어 패턴을 문득 되풀이한다.</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 2: 기억 마주하기 (서술형 질문 1, 2) -->
+            <div class="step-panel" id="step2">
+                <h2 class="section-title">Step 2. 기억 속 어머니 마주하기</h2>
+                <p class="section-desc">조용히 내 마음의 타임머신을 타고 어린 시절로 거슬러 가봅니다. 한 번도 제대로 꺼내 놓지 못했던 기억을 적어봅니다.</p>
+
+                <div class="question-box">
+                    <label class="question-label" for="q1">Q1. 내 기억 속 가장 생생한 엄마의 '정서적 표정'이나 말버릇은 무엇이었나요?</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="q1" placeholder="예: 엄마는 항상 부엌 구석에서 힘없이 한숨을 깊게 쉬셨어요. / 나를 부를 때 늘 '너 때문에 산다'는 축축한 에너지가 섞인 목소리로 부르곤 하셨어요."></textarea>
+                        <span class="textarea-placeholder-tip">글자수나 맞춤법에 신경 쓰지 말고 마음이 나오는 대로 편히 적어보세요.</span>
+                    </div>
+                </div>
+
+                <div class="question-box">
+                    <label class="question-label" for="q2">Q2. '나는 크면 절대 저렇게 행동하지 않을 거야'라고 마음속 깊이 굳게 다짐했던 순간이 있다면 언제인가요?</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="q2" placeholder="예: 엄마가 아빠와 싸운 후에 아무 잘못도 없는 나에게 며칠 동안 싸늘하게 침묵하며 밥상만 차려주었을 때, 어른이 되면 저렇게 행동해서 자녀를 외롭게 만들지 않겠다고 울면서 빌었습니다."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: 내면 아이 위로와 선언 (서술형 질문 3, 4) -->
+            <div class="step-panel" id="step3">
+                <h2 class="section-title">Step 3. 내면의 아이 위로와 주체적 선언</h2>
+                <p class="section-desc">그 시절, 엄마에게 가장 상처받았던 나를 성인이 된 내가 찾아갑니다. 내 손으로 내 상처를 정성스레 싸매어 주는 시간입니다.</p>
+
+                <div class="question-box">
+                    <label class="question-label" for="q3">Q3. 그 시절 엄마에게 가장 듣고 싶었지만 듣지 못했던 말은 무엇인가요? 지금 성인이 된 내가 어린 나에게 직접 소리 내어 들려주듯 적어보세요.</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="q3" placeholder="예: '무서웠지? 네 잘못이 아니야. 네가 태어나줘서 엄마는 정말 고마워. 무조건 네 편이 되어줄게.' 이 말을 지금 내 안의 꼬마에게 들려줍니다."></textarea>
+                    </div>
+                </div>
+
+                <div class="question-box">
+<label class="question-label" for="q4">Q4. 어머니께 물려받은 무거운 '대물림 가방'을 여기에 내려놓으며, 나답게 살아가기 위한 해방 선언문을 적어보세요.</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="q4" placeholder="예: 엄마의 상처는 엄마의 인생이고, 나의 인생은 오롯이 나의 것이다. 나는 이제 대물림된 분노의 말투를 내려놓고, 매일 아침 나 자신을 다정하게 안아주는 대화부터 새롭게 시작하겠다."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: 마음 지도 결과 보기 -->
+            <div class="step-panel" id="step4">
+                <h2 class="section-title">Step 4. 완성된 나의 마음 지도</h2>
+                <p class="section-desc">기록을 마치신 것을 축하합니다. 당신의 상처를 있는 그대로 직면하고 자각한 지금 이 순간부터 치유는 이미 시작되었습니다.</p>
+
+                <div class="result-intro">
+                    <div class="score-circle-container">
+                        <div class="score-badge">
+                            <span class="score-num" id="user-score">0</span>
+                            <span class="score-lbl">정서적 일치 패턴 수</span>
+                        </div>
+                    </div>
+                    <div class="result-message-box" id="result-text">
+                        대물림 패턴이 거의 체크되지 않았더라도, 마음의 성찰은 언제나 이롭습니다. 자신만의 길을 뚜렷이 걷고 계신 여러분을 응원합니다.
+                    </div>
+                </div>
+
+                <!-- 최종 출력용 프리뷰 -->
+                <div class="result-print-preview" id="print-area">
+                    <div class="preview-header">
+                        <h4>나를 마주하는 마음 쓰기 치유 기록지</h4>
+                        <p style="font-size: 12px; color: #8c7d6e; margin-top: 5px;">발행인: 나다움 회복 연구소</p>
+                    </div>
+                    <div id="preview-list">
+                        <!-- 동적으로 기록한 내용이 입력됩니다. -->
+                    </div>
+                </div>
+                
+                <button class="btn btn-print" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> 나의 치유 기록지로 소장하기 (PDF/인쇄)
+                </button>
+            </div>
+
+        </div>
+
+        <!-- 하단 버튼 영역 -->
+        <div class="footer-nav">
+            <button class="btn btn-prev" id="btn-prev" onclick="changeStep(-1)" style="display: none;">
+                <i class="fa-solid fa-arrow-left"></i> 이전 단계로
+            </button>
+            <button class="btn btn-next" id="btn-next" onclick="changeStep(1)">
+                다음 단계로 <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 인터랙티브 스크립트 기능 -->
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        // 질문지 데이터 보존을 위해 로컬스토리지 복원 기능 제공 (유용하고 실용적인 디테일)
+        window.addEventListener('load', () => {
+            const savedData = JSON.parse(localStorage.getItem('healing_workbook') || '{}');
+            if (savedData.q1) document.getElementById('q1').value = savedData.q1;
+            if (savedData.q2) document.getElementById('q2').value = savedData.q2;
+            if (savedData.q3) document.getElementById('q3').value = savedData.q3;
+            if (savedData.q4) document.getElementById('q4').value = savedData.q4;
+            
+            const checks = savedData.checks || [];
+            document.querySelectorAll('.pattern-check').forEach((chk, idx) => {
+                chk.checked = checks.includes(idx);
+            });
+        });
+
+        // 사용자가 적은 데이터를 로컬스토리지에 수시로 자동 저장
+        function saveState() {
+            const checks = [];
+            document.querySelectorAll('.pattern-check').forEach((chk, idx) => {
+                if (chk.checked) checks.push(idx);
+            });
+
+            const data = {
+                q1: document.getElementById('q1').value,
+                q2: document.getElementById('q2').value,
+                q3: document.getElementById('q3').value,
+                q4: document.getElementById('q4').value,
+                checks: checks
+            };
+            localStorage.setItem('healing_workbook', JSON.stringify(data));
+        }
+
+        // 스텝 제어 로직
+        function changeStep(direction) {
+            saveState(); // 다음이나 이전 갈 때 무조건 저장
+
+            // 현재 스텝 숨기기
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.getElementById(`p-step${currentStep}`).classList.remove('active');
+
+            currentStep += direction;
+
+            // 스텝 경계 제한
+            if (currentStep < 1) currentStep = 1;
+            if (currentStep > totalSteps) currentStep = totalSteps;
+
+            // 새로운 스텝 보이기
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById(`p-step${currentStep}`).classList.add('active');
+
+            // 버튼 제어
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+
+            if (currentStep === 1) {
+                btnPrev.style.display = 'none';
+            } else {
+                btnPrev.style.display = 'inline-flex';
+            }
+
+            if (currentStep === totalSteps) {
+                btnNext.innerHTML = `기록 완료 <i class="fa-solid fa-check"></i>`;
+                calculateResult();
+            } else {
+                btnNext.innerHTML = `다음 단계로 <i class="fa-solid fa-arrow-right"></i>`;
+            }
+        }
+
+        // 대물림 점수 산출 및 따뜻한 정서적 피드백
+        function calculateResult() {
+            const checkedCount = Array.from(document.querySelectorAll('.pattern-check')).filter(chk => chk.checked).length;
+            document.getElementById('user-score').innerText = checkedCount;
+
+            let feedbackText = "";
+            if (checkedCount === 0) {
+                feedbackText = `내면이 단단하고 부모님으로부터 전해 내려온 왜곡된 패턴에서 심리적으로 상당히 독립되어 있습니다. 앞으로도 주체적이고 평안한 나만의 정원 가꾸기를 이어가시길 바랍니다.`;
+            } else if (checkedCount <= 2) {
+                feedbackText = `살면서 가끔 무의식적인 반응이 튀어 오르지만, 이미 자기 객관화를 충분히 해낼 수 있는 건강함을 지니고 있습니다. 무의식적 반응이 튀어나오려고 할 때, "아, 내 대물림 필터가 켜졌구나!" 하고 알아차려 주기만 해도 큰 흔들림을 예방할 수 있어요.`;
+            } else if (checkedCount <= 4) {
+                feedbackText = `상당히 많은 부분에서 어머니의 그림자가 대물림되어 상처와 갈등의 시기를 보내셨을 수 있습니다. 무겁게 지고 있던 그 짐은 결코 본인 탓이 아닙니다. 지금부터 나의 내면 아이의 욕구에 귀를 기울이며, 천천히 '건강한 경계'를 가꿔 보세요. 당신은 충분히 안전하고 사랑받을 자격이 있습니다.`;
+            } else {
+                feedbackText = `어릴 적부터 정서적으로 매우 힘겨운 톱니바퀴 속에서 자라오셨을 것 같습니다. 그동안 그 아픔과 고단함을 견뎌낸 것만으로도 너무나 고생 많으셨습니다. 이제 엄마의 가방은 조용히 내려두고, 나 자신을 온전히 아끼고 해방하는 일에 온 힘을 기울여 볼 차례입니다. 한 걸음씩 천천히 새로운 다짐들을 연습해 나가요.`;
+            }
+
+            document.getElementById('result-text').innerText = feedbackText;
+
+            // 인쇄 미리보기 목록 업데이트
+            generatePreview(checkedCount, feedbackText);
+        }
+
+        // 인쇄/출력용 데이터 변환
+        function generatePreview(score, feedback) {
+            const q1Val = document.getElementById('q1').value || '기록이 비어 있습니다.';
+            const q2Val = document.getElementById('q2').value || '기록이 비어 있습니다.';
+            const q3Val = document.getElementById('q3').value || '기록이 비어 있습니다.';
+            const q4Val = document.getElementById('q4').value || '기록이 비어 있습니다.';
+
+            const previewList = document.getElementById('preview-list');
+            previewList.innerHTML = `
+                <div class="preview-item">
+                    <div class="preview-q">💡 나의 대물림 정서 패턴 점수</div>
+                    <div class="preview-a">엄마와 일치하는 정서적 대응 패턴 개수: <strong>${score}개</strong><br><br>${feedback}</div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-q">Q1. 내 기억 속 엄마의 가장 생생한 정서적 표정과 말버릇</div>
+                    <div class="preview-a">${q1Val}</div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-q">Q2. 절대 닮고 싶지 않아 눈물 흘렸던 결심의 순간</div>
+                    <div class="preview-a">${q2Val}</div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-q">Q3. 어린 시절의 상처 입은 내 꼬마에게 보내는 뒤늦은 사과와 위로</div>
+                    <div class="preview-a">${q3Val}</div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-q">Q4. 무거운 대물림을 내려놓는 나만의 해방 선언문</div>
+<div class="preview-a" style="font-family: 'Nanum Myeongjo', serif; font-size:16px; line-height: 1.7; font-weight:700; color:#382d22;">${q4Val}</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
